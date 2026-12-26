@@ -38,7 +38,7 @@ Ollama runs directly on macOS so it can use Apple GPU acceleration. The starter 
 | 1. [Local model](01-local-model.md) | Local CLI chat, HTTP chat, and a valid tool call work. Record model allocation and host memory during the check. |
 | 2. [Python agent](02-python-agent.md) | The agent writes a report with correct CSV statistics. Focused tests cover workspace confinement, argument validation, CSV calculations, and the step limit. A separate smoke test uses the real model. |
 | 3. [Container](03-container.md) | The non-root container reaches Ollama on the host and leaves its result in a mounted workspace after exit. |
-| 4. Kubernetes Job | A Job in the dedicated namespace completes. Verify Ollama connectivity from a Pod, inspect logs and status, and confirm result persistence. |
+| 4. Kubernetes Job | A Job in the dedicated namespace completes. Verify Ollama connectivity and result persistence. Run a separate two-Pod Job to observe parallel work and how Kubernetes counts successful completions. [Kubernetes Job parallelism](https://kubernetes.io/docs/concepts/workloads/controllers/job/#parallel-execution-for-jobs) |
 | 5. Task API | FastAPI, deployed behind a Service, creates controlled Jobs and returns task status, logs, and results. Tests cover Job construction and status mapping. |
 | 6. Web interface | Submit a task and inspect its status, logs, and result from the browser. |
 | 7. Failure drills | Observe image pull failures, unreachable Ollama, invalid tool arguments, deadlines, retries, memory limits, Pod replacement, and rollback. |

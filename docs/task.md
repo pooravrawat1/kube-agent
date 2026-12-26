@@ -37,6 +37,7 @@ Work through the checklist in order. Check off an item after verifying its outco
 - [ ] Apply a namespace, ConfigMap, and Job with resource requests, limits, a deadline, and bounded retries.
 - [ ] Test Ollama connectivity from a Pod and document the network path.
 - [ ] Run the sample task and verify where data lives and what survives Pod, Job, and cluster deletion.
+- [ ] Run a disposable Job with `parallelism: 2` and `completions: 2`. Watch both Pods, read their logs separately, and verify that the Job completes after two successes. Use a short task that does not call Ollama.
 - [ ] Practice `kubectl get`, `describe`, `logs`, `exec`, `apply`, and `delete` on project resources.
 
 ## Milestone 5 · Build the task API
