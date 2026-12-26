@@ -2,7 +2,7 @@
 
 Work through the checklist in order. Check off an item after verifying its outcome and put commands, observations, and failures in the [learning journal](learning-journal.md). Pause for a learning checkpoint after each milestone.
 
-**Current checkpoint:** Review the [Milestone 1 results](learning-journal.md#milestone-1--local-model) and [learning questions](01-local-model.md#cleanup-and-checkpoint). The first task after the checkpoint is to add the synthetic CSV fixture and workspace tools.
+**Current task:** [Install and start Docker Desktop for Apple silicon](03-container.md#1-install-and-start-docker-desktop). The Docker files are prepared. The image build and live container checks are pending the local runtime.
 
 ## Milestone 1 · Run a local model
 
@@ -17,14 +17,16 @@ Work through the checklist in order. Check off an item after verifying its outco
 
 ## Milestone 2 · Build the Python agent
 
-- [ ] Add a synthetic CSV fixture and implement workspace tools for listing files, reading and writing text, and calculating CSV statistics.
-- [ ] Enforce workspace confinement and validate tool names and arguments.
-- [ ] Implement the bounded Ollama loop with HTTP timeouts, support for multiple tool calls, structured logs, and a machine-readable result.
-- [ ] Test path confinement, invalid arguments, CSV calculations, and step limits with mocked model responses where needed.
-- [ ] Run the sample task against Ollama and check the saved report against Python's calculations.
+- [x] Add a synthetic CSV fixture and implement workspace tools for listing files, reading and writing text, and calculating CSV statistics.
+- [x] Enforce workspace confinement and validate tool names and arguments.
+- [x] Implement the bounded Ollama loop with HTTP timeouts, support for multiple tool calls, structured logs, and a machine-readable result.
+- [x] Test path confinement, invalid arguments, CSV calculations, and step limits with mocked model responses where needed.
+- [x] Run the sample task against Ollama and check the saved report against Python's calculations.
 
 ## Milestone 3 · Containerize the agent
 
+- [x] Prepare the Dockerfile and build context for the Python agent.
+- [ ] Install and verify the local Docker Desktop engine.
 - [ ] Build an Apple Silicon compatible image with explicit dependencies, a non-root user, and a mounted workspace.
 - [ ] Verify the container can reach Ollama on the Mac and document the working address.
 - [ ] Run the sample task and verify its files persist after the container exits.

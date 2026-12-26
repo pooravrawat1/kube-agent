@@ -40,3 +40,22 @@ The default command sandbox blocked loopback access with `operation not permitte
 | `ollama stop qwen3:8b`, `ollama ps`, and `memory_pressure -Q` | The loaded model list was empty and macOS reported 52% system-wide memory free. The downloaded model remains available. |
 
 The host memory readings include background apps and macOS. Use the Ollama allocation alongside those readings when deciding how much memory to give the container runtime later. The single-request checks passed. Concurrent requests and longer prompts still need separate measurements if the project adds them.
+
+## Milestone 2 · Python agent
+
+### December 25, 2026
+
+Built a standard library Python runner with four workspace tools. The workspace is opened once, and tool paths are restricted to plain file names under that directory. This makes it possible to change the workspace mount later without changing the agent's tool API.
+
+| Check | Observed result |
+| --- | --- |
+| `python3 -m unittest discover -s tests -v` | Nine tests passed. The loop tests used mocked model responses, including multiple tool calls, a malformed call, and the model request limit. |
+| [Sample run](02-python-agent.md#run-the-sample-task) with `qwen3:8b` | Three model requests. Python executed `analyze_csv` in step 1 and `write_text` in step 2. Step 3 returned a final reply. The process exited `0` and wrote a succeeded result and `report.md`. |
+| Report contents | Independently checked all ten numeric values against the four fixture rows. Orders totaled 100 and averaged 25. Revenue totaled 700 and averaged 175. |
+| [Unused-port drill](02-python-agent.md#tests-and-debugging) on `11433` | The first network request was refused. The agent exited `1`, emitted a JSON failure log, and saved a failed `result.json`. Port `11434` was the verified Ollama endpoint. |
+
+At the checkpoint, connect exit codes and logs to what a container supervisor can observe, and connect the workspace files to what must persist on a mounted volume.
+
+## Milestone 3 · Container
+
+Prepared a Python 3.12 Dockerfile with a non-root runtime user and a build context limited to the two Python modules. All nine Python tests still pass. `docker version` returned `command not found`, so the image build, host connectivity test, and mounted report check are pending Docker Desktop setup. See the [container runbook](03-container.md).

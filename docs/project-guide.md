@@ -36,8 +36,8 @@ Ollama runs directly on macOS so it can use Apple GPU acceleration. The starter 
 | Milestone | Completion check |
 | --- | --- |
 | 1. [Local model](01-local-model.md) | Local CLI chat, HTTP chat, and a valid tool call work. Record model allocation and host memory during the check. |
-| 2. Python agent | The agent writes a report with correct CSV statistics. Mocked responses test workspace confinement, argument validation, CSV calculations, and step limits. A separate smoke test uses the real model. |
-| 3. Container | The non-root container reaches Ollama on the host and leaves its result in a mounted workspace after exit. |
+| 2. [Python agent](02-python-agent.md) | The agent writes a report with correct CSV statistics. Focused tests cover workspace confinement, argument validation, CSV calculations, and the step limit. A separate smoke test uses the real model. |
+| 3. [Container](03-container.md) | The non-root container reaches Ollama on the host and leaves its result in a mounted workspace after exit. |
 | 4. Kubernetes Job | A Job in the dedicated namespace completes. Verify Ollama connectivity from a Pod, inspect logs and status, and confirm result persistence. |
 | 5. Task API | FastAPI, deployed behind a Service, creates controlled Jobs and returns task status, logs, and results. Tests cover Job construction and status mapping. |
 | 6. Web interface | Submit a task and inspect its status, logs, and result from the browser. |
@@ -52,9 +52,15 @@ Pause after each milestone to review the commands and observed behavior. The [le
 | --- | --- |
 | [`README.md`](../README.md) | Project entry point. |
 | `docs/` | Project guide, milestone runbooks, and learning journal. |
+| [`agent.py`](../agent.py) | Command-line entry point, Ollama client, and tool loop. |
+| [`workspace.py`](../workspace.py) | Workspace tools and CSV calculations. |
+| [`Dockerfile`](../Dockerfile) | Container build and startup instructions. |
+| [`examples/sample.csv`](../examples/sample.csv) | Synthetic data for the sample task. |
+| `tests/` | Deterministic workspace, CSV, and agent loop checks. |
+| `workspaces/` | Local task inputs and results, ignored by Git. |
 
 Keep model weights, secrets and `.env` files, private data, generated workspaces and logs, Python environments and caches, and Kubernetes credentials out of Git. Track synthetic fixtures when the agent needs them.
 
 ## Current limits
 
-Local inference and tool calling are verified. The agent, container image, cluster, task API, UI, and result storage are planned. The local model runbook contains the verified setup, troubleshooting, and cleanup procedures. Start with one active agent task once the API is available. Additional agent Pods share the same Ollama inference capacity.
+Local inference, the Python agent, and report output are verified on macOS. The container image, cluster, task API, and UI are planned. The local agent uses a directory per run and a single Ollama request at a time. Start with one active agent task once the API is available. Additional agent Pods share the same Ollama inference capacity.
