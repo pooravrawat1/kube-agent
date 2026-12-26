@@ -1,0 +1,63 @@
+# Project tasks
+
+Work through the checklist in order. Check off an item after verifying its outcome and put commands, observations, and failures in the [learning journal](learning-journal.md). Pause for a learning checkpoint after each milestone.
+
+**Current checkpoint:** Review the [Milestone 1 results](learning-journal.md#milestone-1--local-model) and [learning questions](01-local-model.md#cleanup-and-checkpoint). The first task after the checkpoint is to add the synthetic CSV fixture and workspace tools.
+
+## Milestone 1 · Run a local model
+
+- [x] Inspect the repository, Mac, installed tools, local model cache, and cluster configuration.
+- [x] Install and launch Ollama on macOS. Verify `ollama --version` and `GET /api/version`.
+- [x] Pull `qwen3:8b` and confirm it appears in `ollama ls`.
+- [x] Record a memory baseline and verify a CLI chat with a 4,096-token context.
+- [x] Verify a non-streaming chat request through `POST /api/chat`.
+- [x] Verify the API returns a structured `analyze_csv` call for `sample.csv`.
+- [x] Record the loaded model's size, processor placement, context, and host memory readings.
+- [x] Compare a failed probe on an unused port with a successful probe on Ollama's port and record the results.
+
+## Milestone 2 · Build the Python agent
+
+- [ ] Add a synthetic CSV fixture and implement workspace tools for listing files, reading and writing text, and calculating CSV statistics.
+- [ ] Enforce workspace confinement and validate tool names and arguments.
+- [ ] Implement the bounded Ollama loop with HTTP timeouts, support for multiple tool calls, structured logs, and a machine-readable result.
+- [ ] Test path confinement, invalid arguments, CSV calculations, and step limits with mocked model responses where needed.
+- [ ] Run the sample task against Ollama and check the saved report against Python's calculations.
+
+## Milestone 3 · Containerize the agent
+
+- [ ] Build an Apple Silicon compatible image with explicit dependencies, a non-root user, and a mounted workspace.
+- [ ] Verify the container can reach Ollama on the Mac and document the working address.
+- [ ] Run the sample task and verify its files persist after the container exits.
+
+## Milestone 4 · Run a Kubernetes Job
+
+- [ ] Set up a dedicated kind cluster, verify the context, and load the agent image.
+- [ ] Apply a namespace, ConfigMap, and Job with resource requests, limits, a deadline, and bounded retries.
+- [ ] Test Ollama connectivity from a Pod and document the network path.
+- [ ] Run the sample task and verify where data lives and what survives Pod, Job, and cluster deletion.
+- [ ] Practice `kubectl get`, `describe`, `logs`, `exec`, `apply`, and `delete` on project resources.
+
+## Milestone 5 · Build the task API
+
+- [ ] Implement task submission, listing, status, logs, and result endpoints with FastAPI and the Kubernetes Python client.
+- [ ] Use unique workspaces, durable task metadata, and a fixed Job template. Enforce one active agent task and define how excess submissions are handled.
+- [ ] Map Job conditions and container termination details to Pending, Running, Succeeded, and Failed.
+- [ ] Configure the backend ServiceAccount and namespace-scoped RBAC. Disable token mounting for agent Pods.
+- [ ] Deploy the backend with a Service and lightweight health checks. Verify the workflow through `kubectl port-forward` and test Job construction and status mapping.
+
+## Milestone 6 · Add the web interface
+
+- [ ] Add a page for task submission, task listing, status, logs, and results.
+- [ ] Verify the complete workflow in the browser.
+
+## Milestone 7 · Practice failures and recovery
+
+- [ ] Diagnose an invalid image, an unreachable Ollama endpoint, and a malformed tool call.
+- [ ] Observe a Job deadline and retries, and check the effects of repeated execution on workspace files.
+- [ ] Observe an out-of-memory termination in a disposable workload.
+- [ ] Replace an API Pod, then roll out and roll back a backend change.
+- [ ] Document each symptom, diagnostic command, fix, and the behavior Kubernetes handled.
+
+## Milestone 8 · Optional extensions
+
+- [ ] After the core workflow passes, decide whether metrics, CI, packaging, GitOps, or autoscaling solves a concrete problem.
