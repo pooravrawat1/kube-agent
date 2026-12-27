@@ -10,4 +10,5 @@ The Python agent runs locally, in an ARM64 Docker container, and as a Kubernetes
 - [Milestone 2 runbook](docs/02-python-agent.md) shows how to run the agent, inspect reports and logs, and reproduce a connection failure.
 - [Milestone 3 runbook](docs/03-container.md) covers building the image, reaching Ollama from a container, and checking saved output.
 - [Milestone 4 runbook](docs/04-kubernetes-job.md) covers the kind cluster, the agent Job, and the two-Pod exercise.
+- [Milestone 5 runbook](docs/05-task-api.md) shows how to submit a task from the local FastAPI app and inspect its Job, logs, and result.
 - [Learning journal](docs/learning-journal.md) records commands and observations from this machine.

@@ -2,7 +2,7 @@
 
 Work through the checklist in order. Check off an item after verifying its outcome and put commands, observations, and failures in the [learning journal](learning-journal.md). Pause for a learning checkpoint after each milestone.
 
-**Current checkpoint:** Review the [Kubernetes Job results](learning-journal.md#milestone-4--kubernetes-job) and [learning questions](04-kubernetes-job.md#learning-checkpoint). After the checkpoint, build the task API in Milestone 5.
+**Current task:** Deploy the task API in kind with a Service and namespace-scoped permissions. The [local API workflow](05-task-api.md#submit-and-inspect-a-task) is verified with a real Job.
 
 ## Milestone 1 · Run a local model
 
@@ -42,9 +42,11 @@ Work through the checklist in order. Check off an item after verifying its outco
 
 ## Milestone 5 · Build the task API
 
-- [ ] Implement task submission, listing, status, logs, and result endpoints with FastAPI and the Kubernetes Python client.
-- [ ] Use unique workspaces, durable task metadata, and a fixed Job template. Enforce one active agent task and define how excess submissions are handled.
-- [ ] Map Job conditions and container termination details to Pending, Running, Succeeded, and Failed.
+- [x] Start FastAPI locally and verify `GET /healthz` returns HTTP 200 without contacting Ollama or Kubernetes.
+- [x] Implement task submission, listing, status, logs, and result endpoints with FastAPI and the Kubernetes Python client.
+- [x] Use unique workspaces, durable task metadata, and a fixed Job template. Enforce one active agent task and define how excess submissions are handled.
+- [x] Map Job conditions and container termination details to Pending, Running, Succeeded, and Failed.
+- [x] Run the [local API workflow](05-task-api.md#submit-and-inspect-a-task) against the kind cluster and inspect the Job and report.
 - [ ] Configure the backend ServiceAccount and namespace-scoped RBAC. Disable token mounting for agent Pods.
 - [ ] Deploy the backend with a Service and lightweight health checks. Verify the workflow through `kubectl port-forward` and test Job construction and status mapping.
 

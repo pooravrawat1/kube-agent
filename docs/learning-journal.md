@@ -88,3 +88,11 @@ Created a single-node kind 0.33.0 cluster running Kubernetes 1.37.0. The project
 | [Parallel Job](04-kubernetes-job.md#4-watch-two-pods-from-one-job) | Observed two Running Pods together. `kubectl exec` printed one worker's index. Separate logs recorded success for indexes `0` and `1`. The Pods showed `Completed` before the Job briefly caught up and reported `2/2` at 34 seconds. |
 
 The [runbook](04-kubernetes-job.md) covers the verified commands and where to look for mount and image errors. Both completed Jobs remain in the dedicated cluster for the checkpoint.
+
+## Milestone 5 · Task API
+
+Verified the local `GET /healthz` over HTTP. A server-side dry run accepted a Job generated from the sample template. Reading back its generated name returned HTTP 404, confirming the dry run saved no Job.
+
+The Python backend now supports task submission, status, logs, and results. Nine HTTP tests with mocked Kubernetes clients passed, including the controlled Job template, the single submission slot, and the distinction between Pod termination and Job completion.
+
+Port `8000` initially had an older Uvicorn process serving only `/healthz`, which was visible in `/openapi.json`. Restarted the local API and verified the new routes. `POST /tasks` returned HTTP `201`. The generated kind Job reached `1/1` in 13 seconds, and the API returned `Succeeded`, container exit code `0`, Pod logs, and a report with all ten expected numeric values. The [local workflow](05-task-api.md#submit-and-inspect-a-task) passed end to end.
