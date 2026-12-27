@@ -2,7 +2,7 @@
 
 Work through the checklist in order. Check off an item after verifying its outcome and put commands, observations, and failures in the [learning journal](learning-journal.md). Pause for a learning checkpoint after each milestone.
 
-**Current task:** [Install and start Docker Desktop for Apple silicon](03-container.md#1-install-and-start-docker-desktop). The Docker files are prepared. The image build and live container checks are pending the local runtime.
+**Current checkpoint:** Review the [Kubernetes Job results](learning-journal.md#milestone-4--kubernetes-job) and [learning questions](04-kubernetes-job.md#learning-checkpoint). After the checkpoint, build the task API in Milestone 5.
 
 ## Milestone 1 · Run a local model
 
@@ -26,19 +26,19 @@ Work through the checklist in order. Check off an item after verifying its outco
 ## Milestone 3 · Containerize the agent
 
 - [x] Prepare the Dockerfile and build context for the Python agent.
-- [ ] Install and verify the local Docker Desktop engine.
-- [ ] Build an Apple Silicon compatible image with explicit dependencies, a non-root user, and a mounted workspace.
-- [ ] Verify the container can reach Ollama on the Mac and document the working address.
-- [ ] Run the sample task and verify its files persist after the container exits.
+- [x] Install and verify the local Docker Desktop engine.
+- [x] Build an Apple Silicon compatible image with explicit dependencies, a non-root user, and a mounted workspace.
+- [x] Verify the container can reach Ollama on the Mac and document the working address.
+- [x] Run the sample task and verify its files persist after the container exits.
 
 ## Milestone 4 · Run a Kubernetes Job
 
-- [ ] Set up a dedicated kind cluster, verify the context, and load the agent image.
-- [ ] Apply a namespace, ConfigMap, and Job with resource requests, limits, a deadline, and bounded retries.
-- [ ] Test Ollama connectivity from a Pod and document the network path.
-- [ ] Run the sample task and verify where data lives and what survives Pod, Job, and cluster deletion.
-- [ ] Run a disposable Job with `parallelism: 2` and `completions: 2`. Watch both Pods, read their logs separately, and verify that the Job completes after two successes. Use a short task that does not call Ollama.
-- [ ] Practice `kubectl get`, `describe`, `logs`, `exec`, `apply`, and `delete` on project resources.
+- [x] Set up a dedicated kind cluster, verify the context, and load the agent image.
+- [x] Apply a namespace, ConfigMap, and Job with resource requests, limits, a deadline, and bounded retries.
+- [x] Test Ollama connectivity from a Pod and document the network path.
+- [x] Run the sample task and verify where data lives and what survives Pod, Job, and cluster deletion.
+- [x] Run a disposable Job with `parallelism: 2` and `completions: 2`. Watch both Pods, read their logs separately, and verify that the Job completes after two successes. Use a short task that does not call Ollama.
+- [x] Practice `kubectl get`, `describe`, `logs`, `exec`, `apply`, and `delete` on project resources.
 
 ## Milestone 5 · Build the task API
 

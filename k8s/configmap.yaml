@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-agent-config
+  namespace: kube-agent
+data:
+  OLLAMA_URL: http://host.docker.internal:11434

@@ -58,4 +58,33 @@ At the checkpoint, connect exit codes and logs to what a container supervisor ca
 
 ## Milestone 3 · Container
 
-Prepared a Python 3.12 Dockerfile with a non-root runtime user and a build context limited to the two Python modules. All nine Python tests still pass. `docker version` returned `command not found`, so the image build, host connectivity test, and mounted report check are pending Docker Desktop setup. See the [container runbook](03-container.md).
+Prepared a Python 3.12 Dockerfile with a non-root runtime user and a build context limited to the two Python modules. All nine Python tests still passed. At the time, `docker version` returned `command not found`.
+
+### December 26, 2026
+
+After Docker Desktop was installed, `docker --context desktop-linux version` reported Docker Desktop 4.103.0 and Engine 29.10.2 on `linux/arm64`. The restricted command sandbox could not access Docker's local socket. The verified build used the local `desktop-linux` context with socket access.
+
+| Check | Observed result |
+| --- | --- |
+| Build `kube-agent:dev` | The first build could not find `docker-credential-desktop`. Adding `$HOME/.docker/bin` to the command's `PATH` made the helper available and the build succeeded. |
+| Inspect and run the image | Image architecture was `linux/arm64`. The default container process ran as UID and GID `10001:10001`. |
+| Probe Ollama from the container | `127.0.0.1:11434` refused the connection. `host.docker.internal:11434` returned Ollama version 0.40.26 with the existing host binding. |
+| Run the sample with a bind mount | Three model requests completed with exit code `0`. `report.md` and `result.json` were still readable on the Mac after Docker removed the container. All ten numeric values matched the fixture. |
+
+The [container runbook](03-container.md) shows how to reproduce the checks. At the checkpoint, trace where the agent process runs, how it reaches Ollama, and where the output lives.
+
+## Milestone 4 · Kubernetes Job
+
+### December 27, 2026
+
+Created a single-node kind 0.33.0 cluster running Kubernetes 1.37.0. The project uses context `kind-kube-agent` from `workspaces/kind-kubeconfig` and the `kube-agent` namespace. Docker Desktop's `kubectl` 1.36.1 managed the cluster. The node uses containerd, so we loaded the Docker Desktop image into kind before starting any Pods.
+
+| Check | Observed result |
+| --- | --- |
+| `kubectl get nodes` | `kube-agent-control-plane` was Ready. |
+| `kind load docker-image kube-agent:dev --name kube-agent` and the [Pod probe](04-kubernetes-job.md#2-load-the-local-image-and-probe-ollama) | The image was loaded onto the node. A real Pod reached `host.docker.internal:11434` and got Ollama version 0.40.26. |
+| [Sample Job](04-kubernetes-job.md#3-run-and-inspect-the-sample-job) | The Pod went from `ContainerCreating` to `Completed`. The Job completed `1/1` in 12 seconds and all ten report numbers matched the fixture. On recreation the sample completed in 9 seconds with Pod phase `Succeeded` and process exit code `0`. |
+| Delete the completed Pod, Job, and dedicated cluster | Both files at `workspaces/kind-data/sample/` retained the same SHA-256 digest after each deletion. Recreated the cluster and restored the sample Job for inspection. |
+| [Parallel Job](04-kubernetes-job.md#4-watch-two-pods-from-one-job) | Observed two Running Pods together. `kubectl exec` printed one worker's index. Separate logs recorded success for indexes `0` and `1`. The Pods showed `Completed` before the Job briefly caught up and reported `2/2` at 34 seconds. |
+
+The [runbook](04-kubernetes-job.md) covers the verified commands and where to look for mount and image errors. Both completed Jobs remain in the dedicated cluster for the checkpoint.

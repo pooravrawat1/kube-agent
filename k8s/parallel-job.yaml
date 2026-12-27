@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: parallel-demo
+  namespace: kube-agent
+spec:
+  completionMode: Indexed
+  completions: 2
+  parallelism: 2
+  backoffLimit: 0
+  activeDeadlineSeconds: 120
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: kube-agent:dev
+          imagePullPolicy: Never
+          command: [python, -c]
+          args:
+            - |
+              import os
+              import socket
+              import time
+
+              index = os.environ["JOB_COMPLETION_INDEX"]
+              print(f"Starting index {index} in {socket.gethostname()}")
+              time.sleep(30)
+              print(f"Completed index {index}")
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi

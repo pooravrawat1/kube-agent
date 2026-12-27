@@ -1,6 +1,6 @@
 # Milestone 3 · Run the agent in a container
 
-**Status:** The Docker files are ready. The build, container networking, and report checks are pending Docker Desktop installation on this Mac.
+**Status:** Verified on this Mac with Docker Desktop 4.103.0 and Docker Engine 29.10.2. The ARM64 container reached Ollama through `host.docker.internal`, and the sample report remained on macOS after the container was removed. [Observed results](learning-journal.md#milestone-3--container)
 
 The [Dockerfile](../Dockerfile) packages the two Python modules with the official Python 3.12 slim image. The agent uses the standard library, so there are no packages to install with `pip`. The image defaults to UID and GID `10001`, launches the same CLI as Milestone 2, and writes to `/workspace`. The task, inputs, and Ollama address are supplied at runtime. [Official Python image](https://hub.docker.com/_/python)
 
@@ -10,12 +10,14 @@ An image holds the runtime and code. A container is one running instance of that
 
 Download Docker Desktop for **Mac with Apple silicon**, open the DMG, drag Docker into Applications, and launch it. Complete the first launch setup, wait for the engine to start, and run `docker version`. Both the Client and Server sections should appear. We'll use this engine for kind in the next milestone. [Docker Desktop installation](https://docs.docker.com/desktop/setup/install/mac-install/)
 
+If your shell cannot find `docker` or `docker-credential-desktop`, add Docker Desktop's CLI directory for that shell session with `export PATH="$HOME/.docker/bin:$PATH"`. Docker Desktop installed both binaries there on this Mac. [Docker CLI installation locations](https://docs.docker.com/desktop/setup/install/mac-permission-requirements/#installing-symlinks)
+
 ## 2. Build and inspect the image
 
 ```bash
 docker context show
-docker build --platform linux/arm64 --tag kube-agent:dev .
-docker image inspect --format '{{.Os}}/{{.Architecture}} {{.Config.User}}' kube-agent:dev
+docker --context desktop-linux build --platform linux/arm64 --tag kube-agent:dev .
+docker --context desktop-linux image inspect --format '{{.Os}}/{{.Architecture}} {{.Config.User}}' kube-agent:dev
 ```
 
 Run from the repository root and confirm the context points to the local Docker Desktop engine before building. The inspection should show `linux/arm64 10001:10001`.
@@ -23,11 +25,11 @@ Run from the repository root and confirm the context points to the local Docker 
 ## 3. Test access to Ollama from inside the container
 
 ```bash
-docker run --rm --entrypoint python kube-agent:dev -c \
+docker --context desktop-linux run --rm --entrypoint python kube-agent:dev -c \
   'from urllib.request import ProxyHandler, build_opener; print(build_opener(ProxyHandler({})).open("http://host.docker.internal:11434/api/version", timeout=5).read().decode())'
 ```
 
-`127.0.0.1` inside the container points to its own loopback interface. Docker Desktop provides `host.docker.internal` for reaching services on the Mac. Expect to see Ollama's version if the host path works with the current binding. Keep Ollama's current loopback binding while testing. [Docker Desktop host networking guide](https://docs.docker.com/desktop/features/networking/networking-how-tos/#connect-a-container-to-a-service-on-the-host)
+`127.0.0.1` inside the container points to its own loopback interface. Docker Desktop provides `host.docker.internal` for reaching services on the Mac. The probe returned the Ollama version with its existing loopback binding. [Docker Desktop host networking guide](https://docs.docker.com/desktop/features/networking/networking-how-tos/#connect-a-container-to-a-service-on-the-host)
 
 ## 4. Run the same sample and check persistence
 
@@ -35,7 +37,7 @@ docker run --rm --entrypoint python kube-agent:dev -c \
 mkdir -p workspaces
 agent_container_workspace=$(mktemp -d "$PWD/workspaces/container.XXXXXX")
 cp examples/sample.csv "$agent_container_workspace/sample.csv"
-docker run --rm \
+docker --context desktop-linux run --rm \
   --user "$(id -u):$(id -g)" \
   --mount "type=bind,source=$agent_container_workspace,target=/workspace" \
   --env OLLAMA_URL=http://host.docker.internal:11434 \

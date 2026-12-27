@@ -1,0 +1,54 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sample-agent
+  namespace: kube-agent
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 1
+  activeDeadlineSeconds: 150
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        # Match the owner of the private Mac workspace mounted into kind.
+        runAsUser: 501
+        runAsGroup: 20
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent
+          image: kube-agent:dev
+          imagePullPolicy: Never
+          args:
+            - >-
+              Analyze sample.csv with analyze_csv. Write report.md with a Markdown
+              table whose columns are Column, Count, Sum, Mean, Min, Max, in that
+              order. Include one row per numeric column and copy the numbers from
+              the tool.
+          envFrom:
+            - configMapRef:
+                name: kube-agent-config
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          volumeMounts:
+            - name: workspace
+              mountPath: /workspace
+      volumes:
+        - name: workspace
+          hostPath:
+            path: /var/local/kube-agent/sample
+            type: Directory
