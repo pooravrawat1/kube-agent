@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Path as RoutePath
+from fastapi import Depends, FastAPI, Path as RoutePath, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from kubernetes import client, config
@@ -14,12 +14,15 @@ from pydantic import BaseModel, ConfigDict, Field
 from urllib3.exceptions import HTTPError
 
 from task_service import TaskService
+from task_queue import JOB_EXECUTOR
 
 
 app = FastAPI(title="kube-agent")
 PROJECT = Path(__file__).parent
 WEB = PROJECT / "web"
 TASK_ID = Annotated[str, RoutePath(pattern=r"^[a-f0-9]{32}$")]
+POD_NAME = Annotated[str, RoutePath(max_length=253, pattern=r"^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$")]
+CONTAINER_NAME = Annotated[str, Query(max_length=63, pattern=r"^[a-z0-9]([a-z0-9-]*[a-z0-9])?$")]
 app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 
 
@@ -30,6 +33,7 @@ class TaskRequest(BaseModel):
 
 def get_task_service():
     data_root = Path(os.environ.get("KUBE_AGENT_DATA_ROOT", PROJECT / "workspaces" / "kind-data"))
+    executor = os.environ.get("KUBE_AGENT_EXECUTOR", JOB_EXECUTOR)
     if os.environ.get("KUBERNETES_SERVICE_HOST"):
         configuration = client.Configuration()
         config.load_incluster_config(client_configuration=configuration)
@@ -41,7 +45,7 @@ def get_task_service():
             persist_config=False,
         )
     with api_client:
-        yield TaskService(data_root, client.BatchV1Api(api_client), client.CoreV1Api(api_client))
+        yield TaskService(data_root, client.BatchV1Api(api_client), client.CoreV1Api(api_client), executor)
 
 
 TASKS = Annotated[TaskService, Depends(get_task_service)]
@@ -65,6 +69,21 @@ async def healthz() -> dict[str, str]:
 @app.get("/", include_in_schema=False)
 async def index():
     return FileResponse(WEB / "index.html", media_type="text/html")
+
+
+@app.get("/workloads", include_in_schema=False)
+async def workloads_page():
+    return FileResponse(WEB / "workloads.html", media_type="text/html")
+
+
+@app.get("/api/workloads")
+def list_workloads(tasks: TASKS):
+    return tasks.list_workloads()
+
+
+@app.get("/api/workloads/pods/{pod_name}/logs")
+def get_workload_logs(pod_name: POD_NAME, container: CONTAINER_NAME, tasks: TASKS):
+    return tasks.get_workload_log(pod_name, container)
 
 
 @app.post("/tasks", status_code=201)

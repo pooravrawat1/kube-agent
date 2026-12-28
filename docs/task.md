@@ -65,4 +65,6 @@ Work through the checklist in order. Check off an item after verifying its outco
 
 ## Milestone 8 · Optional extensions
 
+- [x] Add an optional queue mode and a Deployment for two persistent agent workers.
+- [x] [Deploy and verify the two-worker flow in kind](08-worker-mode.md#build-and-deploy).
 - [ ] After the core workflow passes, decide whether metrics, CI, packaging, GitOps, or autoscaling solves a concrete problem.

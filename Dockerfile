@@ -8,7 +8,7 @@ RUN groupadd --gid 10001 agent \
     && install -d -o agent -g agent /workspace
 
 WORKDIR /app
-COPY agent.py workspace.py ./
+COPY agent.py workspace.py worker.py task_queue.py ./
 
 USER 10001:10001
 ENTRYPOINT ["python", "/app/agent.py", "--workspace", "/workspace"]

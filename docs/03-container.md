@@ -2,7 +2,7 @@
 
 **Status:** Verified on this Mac with Docker Desktop 4.103.0 and Docker Engine 29.10.2. The ARM64 container reached Ollama through `host.docker.internal`, and the sample report remained on macOS after the container was removed. [Observed results](learning-journal.md#milestone-3--container)
 
-The [Dockerfile](../Dockerfile) packages the two Python modules with the official Python 3.12 slim image. The agent uses the standard library, so there are no packages to install with `pip`. The image defaults to UID and GID `10001`, launches the same CLI as Milestone 2, and writes to `/workspace`. The task, inputs, and Ollama address are supplied at runtime. [Official Python image](https://hub.docker.com/_/python)
+The [Dockerfile](../Dockerfile) packages the agent and optional worker runner with the official Python 3.12 slim image. The agent uses the standard library, so there are no packages to install with `pip`. The image defaults to UID and GID `10001`, launches the same CLI as Milestone 2, and writes to `/workspace`. The task, inputs, and Ollama address are supplied at runtime. [Official Python image](https://hub.docker.com/_/python)
 
 An image holds the runtime and code. A container is one running instance of that image. A bind mount maps a Mac folder into the container, so files written there can still be read from the Mac after the container is removed. [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
 

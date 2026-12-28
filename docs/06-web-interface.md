@@ -29,7 +29,17 @@ Expect the `kind-kube-agent` context, a successful rollout, and `Forwarding from
 3. Select **Pod logs** to see the agent's tool activity. Select **Result** to read the report and final reply. Compare the report with the [expected CSV values](02-python-agent.md#run-the-sample-task).
 4. Select an older task in the history and confirm its Job name and artifacts replace the selected task's details.
 
-While a task is `Pending` or `Running`, the page refreshes the task list every 2.5 seconds after the previous refresh completes. Use **Refresh** to reload the list when it is idle. The API's one-active-task rule still applies. If the server reports a conflict, the page keeps your prompt so you can retry when the active task finishes.
+While a task is `Pending` or `Running`, the page refreshes the task list every 2.5 seconds after the previous refresh completes. Use **Refresh** to reload the list when it is idle. The default Job mode accepts one active task. The [optional worker mode](08-worker-mode.md) can queue additional tasks. If the server reports a conflict, the page keeps the prompt so it can be submitted again.
+
+## Inspect Kubernetes workloads
+
+Open **Workloads** in the navigation to see Jobs and Pods in `kube-agent`. A connector line links each Job to its Pods using Kubernetes owner references. The API Pod appears under **Pods outside Jobs** because a ReplicaSet owns it. Search by name, select a Job for its completion count, or select a Pod to check readiness, restarts, container state, exit code, and logs. **Auto-refresh** updates the view every five seconds. [Kubernetes owners and dependents](https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/)
+
+This view uses the API ServiceAccount's existing permissions to list Jobs and Pods and read Pod logs. To compare against the terminal, run:
+
+```bash
+kubectl --context kind-kube-agent -n kube-agent get jobs,pods
+```
 
 ## Debugging exercise
 

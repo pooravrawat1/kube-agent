@@ -13,7 +13,9 @@ from urllib3.exceptions import ReadTimeoutError
 
 from api import app, get_task_service
 from task_jobs import MANAGED_SELECTOR, MANAGED_LABEL, MANAGER, TASK_LABEL
+from task_queue import WORKER_EXECUTOR
 from task_service import TaskService
+from worker import run_next
 
 
 def job_object(name, condition=None):
@@ -66,6 +68,45 @@ class TaskAPITests(unittest.TestCase):
         self.assertEqual(response.json(), {"status": "ok"})
         blocked.assert_not_called()
 
+    def test_workload_list_includes_manual_jobs_and_pod_ownership(self):
+        job = job_object("parallel-demo", client.V1JobCondition(type="Complete", status="True"))
+        job.metadata.uid = "job-uid"
+        job.status.succeeded = 2
+        job.spec = client.V1JobSpec(completions=2, template=client.V1PodTemplateSpec())
+        pod = pod_object("example-task", "Succeeded", name="parallel-demo-0", terminated=(0, "Completed"))
+        pod.metadata.owner_references = [client.V1OwnerReference(
+            api_version="batch/v1", kind="Job", name="parallel-demo", uid="job-uid", controller=True,
+        )]
+        pod.spec = client.V1PodSpec(node_name="kind-node", containers=[client.V1Container(
+            name="agent", image="kube-agent:dev",
+        )])
+        self.jobs.list_namespaced_job.return_value.items = [job]
+        self.pods.list_namespaced_pod.return_value.items = [pod]
+
+        response = self.http.get("/api/workloads")
+        self.assertEqual(response.status_code, 200, response.text)
+        overview = response.json()
+        self.assertEqual(overview["namespace"], "kube-agent")
+        self.assertEqual(overview["jobs"][0]["status"], "Succeeded")
+        self.assertEqual(overview["jobs"][0]["completions"], 2)
+        self.assertEqual(overview["pods"][0]["owner"]["uid"], "job-uid")
+        self.assertEqual(overview["pods"][0]["containers"][0]["exit_code"], 0)
+        self.assertNotIn("label_selector", self.jobs.list_namespaced_job.call_args.kwargs)
+        self.assertEqual(self.pods.list_namespaced_pod.call_args.kwargs["namespace"], "kube-agent")
+
+    def test_workload_logs_use_the_named_container_in_the_project_namespace(self):
+        endpoint = "/api/workloads/pods/api-pod/logs?container=api"
+        self.pods.read_namespaced_pod_log.return_value = "Application startup complete"
+        response = self.http.get(endpoint)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["log"], "Application startup complete")
+        arguments = self.pods.read_namespaced_pod_log.call_args.kwargs
+        self.assertEqual((arguments["namespace"], arguments["name"], arguments["container"]),
+                         ("kube-agent", "api-pod", "api"))
+        self.assertEqual(arguments["tail_lines"], 200)
+        self.pods.read_namespaced_pod_log.side_effect = ApiException(status=404)
+        self.assertEqual(self.http.get(endpoint).status_code, 404)
+
     def test_submission_creates_controlled_job_and_separate_workspace(self):
         response = self.submit()
         self.assertEqual(response.status_code, 201, response.text)
@@ -90,6 +131,33 @@ class TaskAPITests(unittest.TestCase):
         self.assertTrue((self.root / "tasks" / task_id / "sample.csv").is_file())
         record = json.loads((self.root / "task-metadata" / f"{task_id}.json").read_text())
         self.assertEqual(record["submission"], "submitted")
+
+    def test_worker_mode_queues_and_returns_results_without_creating_jobs(self):
+        service = TaskService(self.root, self.jobs, self.pods, WORKER_EXECUTOR)
+        app.dependency_overrides[get_task_service] = lambda: service
+        response = self.submit()
+        self.assertEqual(response.status_code, 201, response.text)
+        task = response.json()
+        task_id = task["id"]
+        self.assertEqual(task["status"], "Pending")
+        self.assertIsNone(task["job_name"])
+        self.assertEqual(self.submit().status_code, 201)
+        self.jobs.create_namespaced_job.assert_not_called()
+
+        def fake_agent(workspace, _prompt, output, _fd):
+            (workspace / "result.json").write_text('{"status":"succeeded"}', encoding="utf-8")
+            (workspace / "report.md").write_text("Queue result", encoding="utf-8")
+            output.write(b"Agent log\n")
+            return 0
+
+        self.assertTrue(run_next(self.root, "worker-pod", fake_agent))
+        completed = self.http.get(f"/tasks/{task_id}").json()
+        self.assertEqual((completed["status"], completed["worker_name"]), ("Succeeded", "worker-pod"))
+        self.assertEqual(self.http.get(f"/tasks/{task_id}/result").json()["report"], "Queue result")
+        self.assertIn("Agent log", self.http.get(f"/tasks/{task_id}/logs").json()["pods"][0]["log"])
+        self.assertEqual(len(self.http.get("/tasks").json()), 2)
+        self.jobs.read_namespaced_job.assert_not_called()
+        self.pods.read_namespaced_pod_log.assert_not_called()
 
     def test_only_plain_task_prompts_are_accepted(self):
         for payload in ({"prompt": " "}, {"prompt": "hello\x00world"}, {"prompt": "x" * 2001},

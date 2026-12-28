@@ -116,8 +116,8 @@ function showLogs(data) {
   }
   const attempts = document.createDocumentFragment();
   for (const pod of data.pods) {
-    attempts.append(element("h3", pod.name));
-    const info = [pod.phase, pod.reason, pod.exit_code == null ? "" : `Exit ${pod.exit_code}`];
+    attempts.append(element("h3", pod.attempt ? `${pod.name} (attempt ${pod.attempt})` : pod.name));
+    const info = [pod.phase ?? pod.status, pod.reason, pod.exit_code == null ? "" : `Exit ${pod.exit_code}`];
     attempts.append(element("p", info.filter(Boolean).join(" · "), "pod-info"));
     attempts.append(element("pre", pod.log || "No logs available."));
   }
@@ -132,9 +132,12 @@ async function showSelection(reset = false) {
 
   showStatus(byId("detail-status"), task.status);
   byId("detail-prompt").textContent = task.prompt;
-  byId("detail-job").textContent = task.job_name;
-  byId("detail-pod").textContent = task.pod?.name ?? "";
-  byId("detail-pod-field").hidden = !task.pod?.name;
+  const worker = task.executor === "workers";
+  byId("detail-execution-label").textContent = worker ? "Execution" : "Job";
+  byId("detail-job").textContent = worker ? "Worker queue" : task.job_name;
+  const podName = task.worker_name ?? task.pod?.name;
+  byId("detail-pod").textContent = podName ?? "";
+  byId("detail-pod-field").hidden = !podName;
   byId("detail-reason").textContent = task.reason ?? "";
   byId("detail-reason-field").hidden = !task.reason;
   resultButton.setAttribute("aria-pressed", String(view === "result"));
@@ -142,7 +145,7 @@ async function showSelection(reset = false) {
 
   const showingResult = view === "result";
   if (showingResult && isActive(task)) {
-    showOutputMessage("The result will appear when the Job finishes.");
+    showOutputMessage("The result will appear when the task finishes.");
     return;
   }
   if (reset) showOutputMessage(showingResult ? "Loading result…" : "Loading Pod logs…");

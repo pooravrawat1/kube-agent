@@ -12,7 +12,11 @@
   <header class="topbar">
     <div class="frame topbar-content">
       <a class="brand" href="/">kube-agent</a>
-      <a class="documentation" href="/docs">API docs</a>
+      <nav class="app-nav" aria-label="Main navigation">
+        <a href="/" aria-current="page">Agent tasks</a>
+        <a href="/workloads">Workloads</a>
+        <a href="/docs">API docs</a>
+      </nav>
     </div>
   </header>
 
@@ -20,7 +24,7 @@
     <header class="intro">
       <div>
         <h1>Agent tasks</h1>
-        <p>Submit a prompt and follow its Kubernetes Job.</p>
+        <p>Submit a prompt and follow its run in Kubernetes.</p>
       </div>
       <dl class="namespace">
         <dt>Namespace</dt>
@@ -64,7 +68,7 @@
       </div>
       <p id="detail-prompt" class="detail-prompt"></p>
       <dl class="task-meta">
-        <div><dt>Job</dt><dd id="detail-job"></dd></div>
+        <div><dt id="detail-execution-label">Job</dt><dd id="detail-job"></dd></div>
         <div id="detail-pod-field" hidden><dt>Pod</dt><dd id="detail-pod"></dd></div>
         <div id="detail-reason-field" hidden><dt>Reason</dt><dd id="detail-reason"></dd></div>
       </dl>

@@ -1,3 +1,5 @@
 *
 !agent.py
 !workspace.py
+!worker.py
+!task_queue.py

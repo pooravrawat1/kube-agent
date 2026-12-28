@@ -10,7 +10,7 @@ COPY requirements-api.txt ./
 RUN pip install --no-cache-dir -r requirements-api.txt \
     && install -d -m 0700 -o 10001 -g 10001 /data
 
-COPY api.py task_jobs.py task_service.py ./
+COPY api.py task_jobs.py task_service.py task_queue.py ./
 COPY k8s/sample-job.yaml ./k8s/
 COPY examples/sample.csv ./examples/
 COPY web/ ./web/

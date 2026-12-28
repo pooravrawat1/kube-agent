@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workloads · kube-agent</title>
+  <link rel="stylesheet" href="/assets/tasks.css">
+  <link rel="stylesheet" href="/assets/workloads.css">
+  <script src="/assets/workloads.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-content">
+      <a class="brand" href="/">kube-agent</a>
+      <nav class="app-nav" aria-label="Main navigation">
+        <a href="/">Agent tasks</a>
+        <a href="/workloads" aria-current="page">Workloads</a>
+        <a href="/docs">API docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="frame">
+    <header class="intro">
+      <div>
+        <h1>Workloads</h1>
+        <p>Follow Jobs and their Pods in the local cluster.</p>
+      </div>
+      <dl class="namespace">
+        <dt>Namespace</dt>
+        <dd id="namespace-name">kube-agent</dd>
+      </dl>
+    </header>
+
+    <div class="workload-controls">
+      <label class="search-field" for="workload-search">Find a Job or Pod
+        <input id="workload-search" type="search" placeholder="Filter by name" autocomplete="off">
+      </label>
+      <div class="refresh-controls">
+        <label><input id="auto-refresh" type="checkbox" checked> Auto-refresh</label>
+        <button class="secondary" id="refresh-workloads" type="button">Refresh</button>
+      </div>
+    </div>
+    <p id="workload-error" class="notice" role="alert" hidden></p>
+
+    <div class="workload-grid">
+      <section class="workload-list-panel" aria-labelledby="workload-list-title">
+        <div class="section-heading">
+          <h2 id="workload-list-title">Jobs and Pods</h2>
+          <p id="workload-counts" class="counts"></p>
+        </div>
+        <p id="workload-empty" class="empty" role="status">Loading workloads…</p>
+        <ul id="workload-tree" class="workload-tree" aria-label="Jobs and Pods"></ul>
+      </section>
+
+      <section class="inspector" aria-labelledby="inspector-title">
+        <div class="section-heading">
+          <h2 id="inspector-title">Details</h2>
+          <span id="inspector-state" class="status" hidden></span>
+        </div>
+        <p id="inspector-empty" class="empty">Select a Job or Pod to inspect it.</p>
+        <div id="inspector-content" hidden>
+          <h3 id="resource-name"></h3>
+          <dl id="resource-meta" class="resource-meta"></dl>
+          <div id="container-panel" hidden>
+            <label for="container-picker">Container</label>
+            <select id="container-picker"></select>
+            <dl id="container-meta" class="resource-meta"></dl>
+            <h3>Pod logs</h3>
+            <pre id="container-log" tabindex="0"></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

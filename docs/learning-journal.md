@@ -102,3 +102,9 @@ Deployed the API into kind and verified a second task through the Service port-f
 ## Milestone 6 · Browser interface
 
 Added the FastAPI page at `/` and included its assets in the API image build. Chrome checks with simulated task responses exercised prompt submission, status polling, Pod logs, saved results, and the single-active-task conflict. Checked the layout at desktop and mobile widths. The [live browser workflow](06-web-interface.md#try-a-browser-task) is pending the updated kind deployment.
+
+## Optional extension · Persistent workers
+
+Added a worker queue beside the original Job workflow. The two-replica Deployment uses the existing kind workspace, and a file lock keeps one inference task active. In the local smoke test, two worker processes stayed alive while two queued tasks completed sequentially against Ollama. Both reports matched the sample CSV. Tests also covered recovery into a fresh attempt folder after an interruption.
+
+Deployed the API and worker images tagged `workers-20261228235414` to the dedicated kind cluster. Both worker Pods reached `1/1 Running`. The API accepted two synthetic CSV prompts through the Service port-forward. The second task remained `Pending` while the first was `Running`, then ran and succeeded. Both reports matched all ten expected values, both attempts exited `0`, and the two worker Pods stayed running. The API created no Jobs for the queued tasks. The [worker runbook](08-worker-mode.md) documents the rollout and checks.
