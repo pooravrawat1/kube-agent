@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kube-agent-api
+  namespace: kube-agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kube-agent-api
+  template:
+    metadata:
+      labels:
+        app: kube-agent-api
+    spec:
+      serviceAccountName: kube-agent-api
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 501
+        runAsGroup: 20
+      containers:
+        - name: api
+          image: kube-agent-api:dev
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          hostPath:
+            path: /var/local/kube-agent
+            type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-agent-api
+  namespace: kube-agent
+spec:
+  selector:
+    app: kube-agent-api
+  ports:
+    - port: 8000
+      targetPort: http
