@@ -2,7 +2,7 @@
 
 Work through the checklist in order. Check off an item after verifying its outcome and put commands, observations, and failures in the [learning journal](learning-journal.md). Pause for a learning checkpoint after each milestone.
 
-**Current task:** Deploy the task API in kind with a Service and namespace-scoped permissions. The [local API workflow](05-task-api.md#submit-and-inspect-a-task) is verified with a real Job.
+**Current task:** [Deploy the browser interface in kind](06-web-interface.md#deploy-the-updated-api-image) and submit a live task from the page. The in-cluster API workflow is verified.
 
 ## Milestone 1 · Run a local model
 
@@ -47,13 +47,13 @@ Work through the checklist in order. Check off an item after verifying its outco
 - [x] Use unique workspaces, durable task metadata, and a fixed Job template. Enforce one active agent task and define how excess submissions are handled.
 - [x] Map Job conditions and container termination details to Pending, Running, Succeeded, and Failed.
 - [x] Run the [local API workflow](05-task-api.md#submit-and-inspect-a-task) against the kind cluster and inspect the Job and report.
-- [ ] Configure the backend ServiceAccount and namespace-scoped RBAC. Disable token mounting for agent Pods.
-- [ ] Deploy the backend with a Service and lightweight health checks. Verify the workflow through `kubectl port-forward` and test Job construction and status mapping.
+- [x] Configure the backend ServiceAccount and namespace-scoped RBAC. Disable token mounting for agent Pods.
+- [x] Deploy the backend with a Service and lightweight health checks. Verify the workflow through `kubectl port-forward` and test Job construction and status mapping.
 
 ## Milestone 6 · Add the web interface
 
-- [ ] Add a page for task submission, task listing, status, logs, and results.
-- [ ] Verify the complete workflow in the browser.
+- [x] Add a page for task submission, task listing, status, logs, and results.
+- [ ] Rebuild the API image and verify the complete browser workflow against kind and Ollama.
 
 ## Milestone 7 · Practice failures and recovery
 

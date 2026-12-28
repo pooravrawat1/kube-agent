@@ -9,3 +9,4 @@ k8s/*
 !examples/
 examples/*
 !examples/sample.csv
+!web/

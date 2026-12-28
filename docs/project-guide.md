@@ -40,7 +40,7 @@ Ollama runs directly on macOS so it can use Apple GPU acceleration. The starter 
 | 3. [Container](03-container.md) | The non-root container reaches Ollama on the host and leaves its result in a mounted workspace after exit. |
 | 4. [Kubernetes Job](04-kubernetes-job.md) | A Job in the dedicated namespace completes. Verify Ollama connectivity and result persistence. Run a separate two-Pod Job to observe parallel work and how Kubernetes counts successful completions. [Kubernetes Job parallelism](https://kubernetes.io/docs/concepts/workloads/controllers/job/#parallel-execution-for-jobs) |
 | 5. Task API | FastAPI, deployed behind a Service, creates controlled Jobs and returns task status, logs, and results. Tests cover Job construction and status mapping. |
-| 6. Web interface | Submit a task and inspect its status, logs, and result from the browser. |
+| 6. [Web interface](06-web-interface.md) | Submit a task and inspect its status, logs, and result from the browser. |
 | 7. Failure drills | Observe image pull failures, unreachable Ollama, invalid tool arguments, deadlines, retries, memory limits, Pod replacement, and rollback. |
 | 8. Optional extensions | Consider metrics, CI, packaging, or scaling once the core workflow works. |
 
@@ -55,7 +55,9 @@ Pause after each milestone to review the commands and observed behavior. The [le
 | [`agent.py`](../agent.py) | Command-line entry point, Ollama client, and tool loop. |
 | [`workspace.py`](../workspace.py) | Workspace tools and CSV calculations. |
 | [`Dockerfile`](../Dockerfile) | Container build and startup instructions. |
+| [`Dockerfile.api`](../Dockerfile.api) | Builds the FastAPI image with the browser assets. |
 | `k8s/` | Namespace, Ollama configuration, and sample and parallel Job manifests. |
+| `web/` | Task page, CSS, and browser code for the task API. |
 | [`examples/sample.csv`](../examples/sample.csv) | Synthetic data for the sample task. |
 | `tests/` | Deterministic workspace, CSV, and agent loop checks. |
 | `workspaces/` | Local task inputs and results, ignored by Git. |
@@ -64,4 +66,4 @@ Keep model weights, secrets and `.env` files, private data, generated workspaces
 
 ## Current limits
 
-Local inference, the Python agent, and report persistence are verified on macOS, in Docker Desktop, and in a kind Job. The kind Job uses a fixed workspace for the sample. The task API will assign a separate workspace per run and start with one active agent task. Additional agent Pods share the same Ollama inference capacity. The task API and web UI are planned.
+Local inference, the Python agent, and report persistence are verified on macOS, in Docker Desktop, and in kind. The task API assigns a separate workspace per run and allows one active task. Additional agent Pods share the same Ollama inference capacity. The browser page is implemented, and its live kind check is pending.

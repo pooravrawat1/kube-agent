@@ -13,6 +13,7 @@ RUN pip install --no-cache-dir -r requirements-api.txt \
 COPY api.py task_jobs.py task_service.py ./
 COPY k8s/sample-job.yaml ./k8s/
 COPY examples/sample.csv ./examples/
+COPY web/ ./web/
 
 USER 10001:10001
 EXPOSE 8000

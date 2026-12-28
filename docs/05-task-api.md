@@ -62,4 +62,4 @@ Logs are grouped by Pod so failed and retried attempts can be distinguished. The
 
 The tests exercise the HTTP routes with mocked Kubernetes clients. For a local debugging exercise, send `{"prompt":""}` to `POST /tasks` and confirm it returns `422` before a Job is created.
 
-For the later in-cluster run, the backend already supports in-cluster configuration and `KUBE_AGENT_DATA_ROOT`. Its ServiceAccount will need `create`, `get`, and `list` on Jobs, `list` on Pods, and `get` on `pods/log`, scoped to the project namespace. Mount the existing data root so the backend can prepare workspaces the agent Pods can read. The local API and live Job workflow is verified. The backend deployment and port-forward are pending.
+The [in-cluster Deployment](../k8s/api.yaml) uses `KUBE_AGENT_DATA_ROOT` on a shared mount. The [API ServiceAccount and Role](../k8s/api-rbac.yaml) grant `create`, `get`, and `list` on Jobs, `list` on Pods, and `get` on `pods/log` in the project namespace. Submission and result retrieval were verified through the Service's port-forward on port `8001`.

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Submit a local agent task and inspect its Kubernetes Job, logs, and report.">
+  <title>Agent tasks · kube-agent</title>
+  <link rel="stylesheet" href="/assets/tasks.css">
+  <script src="/assets/tasks.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-content">
+      <a class="brand" href="/">kube-agent</a>
+      <a class="documentation" href="/docs">API docs</a>
+    </div>
+  </header>
+
+  <main class="frame">
+    <header class="intro">
+      <div>
+        <h1>Agent tasks</h1>
+        <p>Submit a prompt and follow its Kubernetes Job.</p>
+      </div>
+      <dl class="namespace">
+        <dt>Namespace</dt>
+        <dd>kube-agent</dd>
+      </dl>
+    </header>
+
+    <div class="overview">
+      <section class="compose" aria-labelledby="compose-title">
+        <h2 id="compose-title">New task</h2>
+        <form id="task-form">
+          <div class="field-label">
+            <label for="prompt">Prompt</label>
+            <span id="prompt-length">0 / 2,000</span>
+          </div>
+          <textarea id="prompt" name="prompt" rows="5" maxlength="2000" required
+            placeholder="What should the agent do?" aria-describedby="prompt-length"></textarea>
+          <div class="form-actions">
+            <button class="primary" id="submit-task" type="submit">Submit task</button>
+            <button class="secondary" id="sample-prompt" type="button">Use sample prompt</button>
+          </div>
+          <p class="notice" id="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="history" aria-labelledby="history-title">
+        <div class="section-heading">
+          <h2 id="history-title">Task history</h2>
+          <button class="secondary" id="refresh-tasks" type="button">Refresh</button>
+        </div>
+        <p class="notice" id="list-error" role="alert" hidden></p>
+        <p class="empty" id="list-empty" role="status">Loading tasks…</p>
+        <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
+      </section>
+    </div>
+
+    <section id="task-details" class="details" aria-labelledby="details-title" hidden>
+      <div class="section-heading detail-heading">
+        <h2 id="details-title">Task details</h2>
+        <span id="detail-status" class="status" role="status"></span>
+      </div>
+      <p id="detail-prompt" class="detail-prompt"></p>
+      <dl class="task-meta">
+        <div><dt>Job</dt><dd id="detail-job"></dd></div>
+        <div id="detail-pod-field" hidden><dt>Pod</dt><dd id="detail-pod"></dd></div>
+        <div id="detail-reason-field" hidden><dt>Reason</dt><dd id="detail-reason"></dd></div>
+      </dl>
+      <div class="output-picker" role="group" aria-label="Task output">
+        <button id="show-result" type="button" aria-pressed="true">Result</button>
+        <button id="show-logs" type="button" aria-pressed="false">Pod logs</button>
+      </div>
+      <div id="task-output" class="output"></div>
+    </section>
+  </main>
+</body>
+</html>

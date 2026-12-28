@@ -96,3 +96,9 @@ Verified the local `GET /healthz` over HTTP. A server-side dry run accepted a Jo
 The Python backend now supports task submission, status, logs, and results. Nine HTTP tests with mocked Kubernetes clients passed, including the controlled Job template, the single submission slot, and the distinction between Pod termination and Job completion.
 
 Port `8000` initially had an older Uvicorn process serving only `/healthz`, which was visible in `/openapi.json`. Restarted the local API and verified the new routes. `POST /tasks` returned HTTP `201`. The generated kind Job reached `1/1` in 13 seconds, and the API returned `Succeeded`, container exit code `0`, Pod logs, and a report with all ten expected numeric values. The [local workflow](05-task-api.md#submit-and-inspect-a-task) passed end to end.
+
+Deployed the API into kind and verified a second task through the Service port-forward on `8001`. The task succeeded and returned a report with the expected totals and averages. This verified that the API can create a Job using its own ServiceAccount and read its result from the shared mount.
+
+## Milestone 6 · Browser interface
+
+Added the FastAPI page at `/` and included its assets in the API image build. Chrome checks with simulated task responses exercised prompt submission, status polling, Pod logs, saved results, and the single-active-task conflict. Checked the layout at desktop and mobile widths. The [live browser workflow](06-web-interface.md#try-a-browser-task) is pending the updated kind deployment.

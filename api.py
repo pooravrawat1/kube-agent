@@ -5,7 +5,8 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Path as RoutePath
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from kubernetes import client, config
 from kubernetes.client.exceptions import ApiException
 from kubernetes.config.config_exception import ConfigException
@@ -17,7 +18,9 @@ from task_service import TaskService
 
 app = FastAPI(title="kube-agent")
 PROJECT = Path(__file__).parent
+WEB = PROJECT / "web"
 TASK_ID = Annotated[str, RoutePath(pattern=r"^[a-f0-9]{32}$")]
+app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 
 
 class TaskRequest(BaseModel):
@@ -57,6 +60,11 @@ async def kubernetes_error(request, error):
 @app.get("/healthz")
 async def healthz() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/", include_in_schema=False)
+async def index():
+    return FileResponse(WEB / "index.html", media_type="text/html")
 
 
 @app.post("/tasks", status_code=201)
