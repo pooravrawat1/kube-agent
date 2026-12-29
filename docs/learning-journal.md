@@ -101,7 +101,7 @@ Deployed the API into kind and verified a second task through the Service port-f
 
 ## Milestone 6 · Browser interface
 
-Added the FastAPI page at `/` and included its assets in the API image build. Chrome checks with simulated task responses exercised prompt submission, status polling, Pod logs, saved results, and the single-active-task conflict. Checked the layout at desktop and mobile widths. The [live browser workflow](06-web-interface.md#try-a-browser-task) is pending the updated kind deployment.
+Added the FastAPI page at `/` and included its assets in the API image build. Chrome checks with simulated task responses exercised prompt submission, status polling, Pod logs, saved results, and the single-active-task conflict. Checked the layout at desktop and mobile widths. The [live browser workflow](06-web-interface.md#try-a-browser-task) was confirmed after redeploying the API in kind.
 
 ## Optional extension · Persistent workers
 

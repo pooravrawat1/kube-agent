@@ -2,7 +2,7 @@
 
 Work through the checklist in order. Check off an item after verifying its outcome and put commands, observations, and failures in the [learning journal](learning-journal.md). Pause for a learning checkpoint after each milestone.
 
-**Current task:** [Deploy the browser interface in kind](06-web-interface.md#deploy-the-updated-api-image) and submit a live task from the page. The in-cluster API workflow is verified.
+**Current state:** The browser workflow, Job mode, and [two-worker mode](08-worker-mode.md) are verified in kind. The remaining exercises and extensions are optional.
 
 ## Milestone 1 · Run a local model
 
@@ -53,7 +53,7 @@ Work through the checklist in order. Check off an item after verifying its outco
 ## Milestone 6 · Add the web interface
 
 - [x] Add a page for task submission, task listing, status, logs, and results.
-- [ ] Rebuild the API image and verify the complete browser workflow against kind and Ollama.
+- [x] Rebuild the API image and verify the complete browser workflow against kind and Ollama.
 
 ## Milestone 7 · Practice failures and recovery
 
