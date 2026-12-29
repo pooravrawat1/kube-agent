@@ -22,7 +22,7 @@ flowchart TD
     Agent <-->|Model requests| Ollama
 ```
 
-Yes. **Kubernetes keeps one API Pod and two agent worker Pods running** as long as Docker Desktop and the kind cluster are up.
+**Kubernetes keeps one API Pod and two agent worker Pods running** as long as Docker Desktop and the kind cluster are up.
 
 An **image** is the package that contains the code and everything it needs to run. Docker builds the image, and `kind load` copies it into the Kubernetes node. When Kubernetes starts a Pod, the node starts a **container** from that image.
 
